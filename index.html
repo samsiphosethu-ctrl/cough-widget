@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>What's Your Cough Load? | Mood</title>
+<style>
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  background: #ffffff;
+}
+ 
+/* ── Layout ─────────────────────────────────────────────── */
+.wq {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 28px 20px 24px;
+}
+ 
+/* ── Header ─────────────────────────────────────────────── */
+.wq-head { text-align: center; margin-bottom: 20px; }
+ 
+.wq-eyebrow {
+  display: inline-block;
+  font-size: 0.68em;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7aaa90;
+  margin-bottom: 6px;
+}
+ 
+.wq-title {
+  font-size: 1.35em;
+  font-weight: 700;
+  color: #1B3A2F;
+  margin: 0 0 7px;
+  letter-spacing: -0.3px;
+  line-height: 1.2;
+}
+ 
+.wq-sub {
+  font-size: 0.84em;
+  color: #6a8c7a;
+  line-height: 1.5;
+  margin: 0;
+}
+ 
+/* ── Card grid ───────────────────────────────────────────── */
+.wq-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+ 
+.wq-card {
+  background: #ffffff;
+  border: 2px solid #d5e5dc;
+  border-radius: 12px;
+  padding: 16px 10px 14px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: border-color 0.18s ease, background 0.18s ease,
+              transform 0.18s ease, box-shadow 0.18s ease;
+  font-family: inherit;
+  outline: none;
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+}
+ 
+.wq-card:hover {
+  border-color: #1B3A2F;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(27,58,47,0.10);
+}
+ 
+.wq-card:focus-visible {
+  border-color: #1B3A2F;
+  box-shadow: 0 0 0 3px rgba(27,58,47,0.18);
+}
+ 
+.wq-card.sel {
+  background: #1B3A2F;
+  border-color: #1B3A2F;
+  transform: translateY(-2px);
+  box-shadow: 0 5px 18px rgba(27,58,47,0.22);
+}
+ 
+/* Tick badge on selected card */
+.wq-card.sel::after {
+  content: '✓';
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  font-size: 0.65em;
+  font-weight: 700;
+  color: rgba(255,255,255,0.7);
+}
+ 
+.wq-icon {
+  font-size: 1.65em;
+  line-height: 1;
+  display: block;
+  transition: transform 0.2s ease;
+}
+ 
+.wq-card:hover .wq-icon  { transform: scale(1.12); }
+.wq-card.sel  .wq-icon   { transform: scale(1.1);  }
+ 
+.wq-lbl {
+  font-size: 0.78em;
+  font-weight: 600;
+  color: #1B3A2F;
+  line-height: 1.25;
+  text-align: center;
+  transition: color 0.18s;
+}
+ 
+.wq-card.sel .wq-lbl { color: #ffffff; }
+ 
+/* ── Result panel ────────────────────────────────────────── */
+.wq-panel {
+  background: #f2f7f4;
+  border-radius: 12px;
+  padding: 18px 18px 16px;
+  min-height: 134px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  transition: background 0.3s ease;
+}
+ 
+/* Empty state */
+.wq-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #9ab8a8;
+  font-size: 0.84em;
+  text-align: center;
+  padding: 8px 0;
+}
+.wq-empty-arrow {
+  font-size: 1.3em;
+  animation: bob 1.6s ease-in-out infinite;
+}
+@keyframes bob {
+  0%, 100% { transform: translateY(0);    }
+  50%       { transform: translateY(-4px); }
+}
+ 
+/* Answer state */
+.wq-answer { display: none; }
+ 
+.wq-ans-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 11px;
+}
+ 
+.wq-method {
+  font-size: 0.7em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: #1B3A2F;
+}
+ 
+.wq-reset {
+  background: none;
+  border: none;
+  color: #9ab8a8;
+  font-size: 0.74em;
+  cursor: pointer;
+  font-family: inherit;
+  padding: 0;
+  transition: color 0.15s;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.wq-reset:hover { color: #1B3A2F; }
+ 
+/* Meter */
+.wq-meter-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 5px;
+}
+ 
+.wq-meter-lbl {
+  font-size: 0.7em;
+  font-weight: 600;
+  color: #5a8070;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+ 
+.wq-meter-val {
+  font-size: 0.74em;
+  font-weight: 700;
+  transition: color 0.3s;
+}
+ 
+.wq-track {
+  height: 9px;
+  background: #cfe0d8;
+  border-radius: 99px;
+  overflow: hidden;
+  margin-bottom: 13px;
+}
+ 
+.wq-fill {
+  height: 100%;
+  border-radius: 99px;
+  width: 0%;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              background-color 0.3s ease;
+}
+ 
+.wq-desc {
+  font-size: 0.83em;
+  color: #2d4f3e;
+  line-height: 1.57;
+  margin: 0;
+}
+ 
+/* ── Temp badge ──────────────────────────────────────────── */
+.wq-temp {
+  display: inline-block;
+  font-size: 0.68em;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-bottom: 10px;
+  letter-spacing: 0.04em;
+}
+ 
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 380px) {
+  .wq           { padding: 20px 14px 18px; }
+  .wq-title     { font-size: 1.15em;       }
+  .wq-card      { padding: 13px 8px 11px;  }
+  .wq-icon      { font-size: 1.4em;        }
+  .wq-lbl       { font-size: 0.73em;       }
+}
+</style>
+</head>
+<body>
+ 
+<div class="wq">
+ 
+  <div class="wq-head">
+    <span class="wq-eyebrow">Interactive</span>
+    <h2 class="wq-title">What's Your Cough Load?</h2>
+    <p class="wq-sub">Pick how you consume. We'll show you what your airway handles on every hit.</p>
+  </div>
+ 
+  <div class="wq-grid">
+    <button class="wq-card" type="button" data-m="joint" onclick="pick('joint')">
+      <span class="wq-icon" aria-hidden="true">🔥</span>
+      <span class="wq-lbl">Joint or Blunt</span>
+    </button>
+    <button class="wq-card" type="button" data-m="bong" onclick="pick('bong')">
+      <span class="wq-icon" aria-hidden="true">💧</span>
+      <span class="wq-lbl">Pipe or Bong</span>
+    </button>
+    <button class="wq-card" type="button" data-m="vape" onclick="pick('vape')">
+      <span class="wq-icon" aria-hidden="true">☁️</span>
+      <span class="wq-lbl">Vape</span>
+    </button>
+    <button class="wq-card" type="button" data-m="edibles" onclick="pick('edibles')">
+      <span class="wq-icon" aria-hidden="true">🍃</span>
+      <span class="wq-lbl">Edibles</span>
+    </button>
+  </div>
+ 
+  <div class="wq-panel" id="wq-panel">
+ 
+    <div class="wq-empty" id="wq-empty">
+      <span class="wq-empty-arrow">👆</span>
+      Pick one above to see your cough load
+    </div>
+ 
+    <div class="wq-answer" id="wq-answer">
+      <div class="wq-ans-top">
+        <span class="wq-method" id="wq-method"></span>
+        <button class="wq-reset" type="button" onclick="clearPick()">← Try another</button>
+      </div>
+      <span class="wq-temp" id="wq-temp"></span>
+      <div class="wq-meter-row">
+        <span class="wq-meter-lbl">Cough Load</span>
+        <span class="wq-meter-val" id="wq-val"></span>
+      </div>
+      <div class="wq-track">
+        <div class="wq-fill" id="wq-fill"></div>
+      </div>
+      <p class="wq-desc" id="wq-desc"></p>
+    </div>
+ 
+  </div>
+</div>
+ 
+<script>
+var DATA = {
+  joint: {
+    label:  'Joint or Blunt',
+    temp:   '~315°C combustion',
+    pct:    95,
+    level:  'Heavy',
+    color:  '#C9625E',
+    tBg:    '#FAEAEA',
+    tClr:   '#9B3A37',
+    desc:   'Combustion at ~315°C fires TRPA1 and TRPV1 at the same time. That is the full load of acrolein, tar, and heat hitting your airway on every single inhale.'
+  },
+  bong: {
+    label:  'Pipe or Bong',
+    temp:   '~315°C combustion',
+    pct:    65,
+    level:  'Medium',
+    color:  '#9B7EC8',
+    tBg:    '#F0ECFB',
+    tClr:   '#6B4F9C',
+    desc:   'Water cools the smoke and catches some particulates, but combustion chemistry stays the same. Acrolein still reaches TRPA1 on every hit.'
+  },
+  vape: {
+    label:  'Vape',
+    temp:   '160–200°C vapour',
+    pct:    12,
+    level:  'Low',
+    color:  '#4A9E72',
+    tBg:    '#E6F5ED',
+    tClr:   '#2C6E49',
+    desc:   'Vaporisation at 160–200°C produces vapour, not smoke. Most of the acrolein and tar that trigger the cough reflex are bypassed entirely.'
+  },
+  edibles: {
+    label:  'Edibles',
+    temp:   'No inhalation',
+    pct:    0,
+    level:  'None',
+    color:  '#1B3A2F',
+    tBg:    '#E2EDE7',
+    tClr:   '#1B3A2F',
+    desc:   'No airway exposure at all. No smoke, no vapour, no cough reflex to trigger. The lowest possible load, by a wide margin.'
+  }
+};
+ 
+function pick(m) {
+  var d = DATA[m];
+  var cards = document.querySelectorAll('.wq-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].classList.remove('sel');
+  }
+  document.querySelector('[data-m="' + m + '"]').classList.add('sel');
+ 
+  document.getElementById('wq-method').textContent = d.label;
+ 
+  var tempEl = document.getElementById('wq-temp');
+  tempEl.textContent = d.temp;
+  tempEl.style.background = d.tBg;
+  tempEl.style.color       = d.tClr;
+ 
+  var valEl = document.getElementById('wq-val');
+  valEl.textContent  = d.level;
+  valEl.style.color  = d.color;
+ 
+  document.getElementById('wq-desc').textContent = d.desc;
+ 
+  document.getElementById('wq-empty').style.display  = 'none';
+  document.getElementById('wq-answer').style.display = 'block';
+ 
+  var fill = document.getElementById('wq-fill');
+  fill.style.backgroundColor = d.color;
+  fill.style.width = '0%';
+  setTimeout(function() { fill.style.width = d.pct + '%'; }, 60);
+}
+ 
+function clearPick() {
+  var cards = document.querySelectorAll('.wq-card');
+  for (var i = 0; i < cards.length; i++) {
+    cards[i].classList.remove('sel');
+  }
+  document.getElementById('wq-fill').style.width = '0%';
+  document.getElementById('wq-empty').style.display  = 'block';
+  document.getElementById('wq-answer').style.display = 'none';
+}
+</script>
+ 
+</body>
+</html>
